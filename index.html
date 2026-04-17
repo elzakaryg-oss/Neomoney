@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money App Pro</title>
+<style>
+body {margin:0;font-family:Arial;background:#0f172a;color:white;}
+.app {max-width:400px;margin:auto;min-height:100vh;display:flex;flex-direction:column;}
+.header {padding:15px;text-align:center;background:#020617;color:#22c55e;}
+.balance {background:linear-gradient(135deg,#22c55e,#4ade80);margin:15px;padding:15px;border-radius:12px;color:black;text-align:center;}
+.tasks,.games,.auth {padding:15px;}
+.card {background:#1e293b;padding:12px;margin-bottom:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;}
+button {background:#22c55e;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;font-weight:bold;}
+input {padding:8px;margin:5px 0;width:100%;border-radius:5px;border:none;}
+.nav {display:flex;justify-content:space-around;background:#020617;padding:10px;}
+.nav button {background:none;color:white;}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="header">Money App Pro</div>
+
+<div class="balance">
+<h3 id="user">Guest</h3>
+<h1><span id="coins">0</span> coins</h1>
+</div>
+
+<div class="auth" id="authBox">
+<input id="username" placeholder="Enter username">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="main" style="display:none">
+<div class="tasks" id="tasks"></div>
+<div class="games" id="games"></div>
+</div>
+
+<div class="nav">
+<button onclick="loadTasks()">Tasks</button>
+<button onclick="loadGames()">Games</button>
+<button onclick="withdraw()">Withdraw</button>
+</div>
+</div>
+
+<script>
+let coins = 0;
+let currentUser = null;
+
+function save() {
+  localStorage.setItem(currentUser+'_coins', coins);
+}
+
+function load() {
+  coins = localStorage.getItem(currentUser+'_coins') ? parseInt(localStorage.getItem(currentUser+'_coins')) : 0;
+}
+
+function update() {
+  document.getElementById('coins').innerText = coins;
+}
+
+function login() {
+  let name = document.getElementById('username').value;
+  if(!name) return alert('Enter username');
+
+  currentUser = name;
+  document.getElementById('user').innerText = name;
+  document.getElementById('authBox').style.display='none';
+  document.getElementById('main').style.display='block';
+
+  load();
+  update();
+  loadTasks();
+}
+
+// TASKS (simulate ads / offers)
+let taskList = [
+  {name:'Watch Ad', reward:5},
+  {name:'Click Ad', reward:8},
+  {name:'Daily Bonus', reward:20}
+];
+
+function loadTasks() {
+  let div = document.getElementById('tasks');
+  div.innerHTML='<h3>Tasks</h3>';
+
+  taskList.forEach((t,i)=>{
+    div.innerHTML += `
+      <div class='card'>
+        <div>${t.name}<br>+${t.reward}</div>
+        <button onclick='doTask(${i})'>Start</button>
+      </div>`;
+  });
+
+  document.getElementById('games').innerHTML='';
+}
+
+function doTask(i) {
+  let t = taskList[i];
+  alert('Completing '+t.name);
+  setTimeout(()=>{
+    coins += t.reward;
+    save();update();
+    alert('Earned '+t.reward);
+  },1000);
+}
+
+// GAMES (real interaction)
+function loadGames() {
+  let div = document.getElementById('games');
+  div.innerHTML = `
+    <h3>Mini Game</h3>
+    <div class='card'>
+      <div>Click Game (fast!)</div>
+      <button onclick='startGame()'>Play</button>
+    </div>
+    <p id='gameArea'></p>
+  `;
+
+  document.getElementById('tasks').innerHTML='';
+}
+
+function startGame() {
+  let area = document.getElementById('gameArea');
+  let clicks = 0;
+
+  area.innerHTML = "Click fast! (5 sec)<br><button onclick='countClick()'>Click</button>";
+
+  window.countClick = function() {
+    clicks++;
+  }
+
+  setTimeout(()=>{
+    let reward = clicks;
+    coins += reward;
+    save();update();
+    area.innerHTML = 'Game Over! You earned '+reward+' coins';
+  },5000);
+}
+
+function withdraw() {
+  if(coins >= 200) {
+    alert('Withdrawal requested (simulation)');
+    coins = 0;
+    save();update();
+  } else {
+    alert('Minimum 200 coins');
+  }
+}
+</script>
+
+</body>
+</html>
